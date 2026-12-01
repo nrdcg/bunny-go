@@ -25,10 +25,12 @@ linters:
     - errname
     - exhaustive
     - exhaustruct
+    - exhaustruct_v5
     - forbidigo
     - forcetypeassert
     - gosec
     - gosmopolitan
+    - gomodguard
     - ireturn
     - lll
     - makezero
