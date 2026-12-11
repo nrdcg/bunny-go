@@ -263,16 +263,15 @@ func (c *Client) checkResp(req *http.Request, resp *http.Response) error {
 		}
 
 		return &AuthenticationError{
+			HTTPError: &HTTPError{
+				RequestURL: req.URL.String(),
+				StatusCode: resp.StatusCode,
+			},
 			Message: string(msg),
 		}
 
 	default:
-		httpErr := HTTPError{
-			RequestURL: req.URL.String(),
-			StatusCode: resp.StatusCode,
-		}
-
-		return c.parseHTTPRespErrBody(resp, &httpErr)
+		return c.parseHTTPRespErrBody(req, resp)
 	}
 }
 
@@ -280,8 +279,13 @@ func (c *Client) checkResp(req *http.Request, resp *http.Response) error {
 // If the response body is empty, baseErr is returned.
 // If the body could not be parsed because of an error, the occurred errors are
 // added to baseErr and baseErr is returned.
-// If the body contains json data it is parsed and an APIError is returned.
-func (c *Client) parseHTTPRespErrBody(resp *http.Response, baseErr *HTTPError) error {
+// If the body contains JSON data it is parsed and an APIError is returned.
+func (c *Client) parseHTTPRespErrBody(req *http.Request, resp *http.Response) error {
+	baseErr := &HTTPError{
+		RequestURL: req.URL.String(),
+		StatusCode: resp.StatusCode,
+	}
+
 	var err error
 
 	baseErr.RespBody, err = io.ReadAll(resp.Body)
@@ -301,8 +305,11 @@ func (c *Client) parseHTTPRespErrBody(resp *http.Response, baseErr *HTTPError) e
 	}
 
 	apiErr := new(APIError)
-	if err := json.Unmarshal(baseErr.RespBody, apiErr); err != nil {
+
+	err = json.Unmarshal(baseErr.RespBody, apiErr)
+	if err != nil {
 		baseErr.Errors = append(baseErr.Errors, fmt.Errorf("could not parse body as APIError: %w", err))
+
 		return baseErr
 	}
 
@@ -326,7 +333,7 @@ func (c *Client) unmarshalHTTPJSONBody(resp *http.Response, reqURL string, resul
 			return &HTTPError{
 				RequestURL: reqURL,
 				StatusCode: resp.StatusCode,
-				Errors:     []error{fmt.Errorf("response has no body, expected a json %T response body", result)},
+				Errors:     []error{fmt.Errorf("empty response body, expected a JSON %T response body", result)},
 			}
 		}
 

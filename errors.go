@@ -47,7 +47,13 @@ func errorsToStrings(errs []error) []string {
 
 // AuthenticationError represents an Unauthorized (401) HTTP error.
 type AuthenticationError struct {
+	*HTTPError
+
 	Message string
+}
+
+func (e *AuthenticationError) Unwrap() error {
+	return e.HTTPError
 }
 
 // Error returns a textual representation of the error.

@@ -57,6 +57,7 @@ Endpoints](https://docs.bunny.net/reference/bunnynet-api-overview) are supported
   - [x] Get DNS Zone
   - [x] Update DNS Zones
   - [x] Delete DNS Zone
+  - [x] Resolve DNS Zone ID by domain
   - [ ] Export DNS Zone
   - [ ] Get DNS Query Statistics
   - [x] Add DNS Record
