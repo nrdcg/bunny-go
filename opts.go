@@ -1,6 +1,9 @@
 package bunny
 
-import "net/http"
+import (
+	"net/http"
+	"net/url"
+)
 
 // Option is a type for Client options.
 type Option func(*Client)
@@ -41,5 +44,18 @@ func WithHTTPClient(client *http.Client) Option {
 		}
 
 		clt.httpClient = client
+	}
+}
+
+// WithBaseURL is an option to set the base URL of the Bunny API.
+// It defaults to BaseURL. A nil baseURL is ignored.
+func WithBaseURL(baseURL *url.URL) Option {
+	return func(clt *Client) {
+		if baseURL == nil {
+			return
+		}
+
+		u := *baseURL
+		clt.baseURL = &u
 	}
 }
