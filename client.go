@@ -300,15 +300,15 @@ func (c *Client) parseHTTPRespErrBody(resp *http.Response, baseErr *HTTPError) e
 		return baseErr
 	}
 
-	var apiErr APIError
-	if err := json.Unmarshal(baseErr.RespBody, &apiErr); err != nil {
+	apiErr := new(APIError)
+	if err := json.Unmarshal(baseErr.RespBody, apiErr); err != nil {
 		baseErr.Errors = append(baseErr.Errors, fmt.Errorf("could not parse body as APIError: %w", err))
 		return baseErr
 	}
 
-	apiErr.HTTPError = *baseErr
+	apiErr.HTTPError = baseErr
 
-	return &apiErr
+	return apiErr
 }
 
 func (c *Client) unmarshalHTTPJSONBody(resp *http.Response, reqURL string, result any) error {

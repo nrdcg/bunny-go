@@ -58,7 +58,7 @@ func (e *AuthenticationError) Error() string {
 // APIError represents an error that is returned by some Bunny API endpoints on
 // failures.
 type APIError struct {
-	HTTPError
+	*HTTPError
 
 	ErrorKey string `json:"ErrorKey"`
 	Field    string `json:"Field"`
@@ -92,4 +92,8 @@ func (e *APIError) Error() string {
 	}
 
 	return res.String()
+}
+
+func (e *APIError) Unwrap() error {
+	return e.HTTPError
 }
